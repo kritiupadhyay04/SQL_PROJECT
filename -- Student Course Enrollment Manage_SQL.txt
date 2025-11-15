@@ -1,0 +1,101 @@
+-- Student Course Enrollment Management - SQL Project
+
+-- 1. Drop tables if they already exist (optional)
+DROP TABLE IF EXISTS enrollments;
+DROP TABLE IF EXISTS students;
+DROP TABLE IF EXISTS courses;
+
+-- 2. Create tables
+CREATE TABLE students (
+    student_id   INT PRIMARY KEY,
+    full_name    VARCHAR(100) NOT NULL,
+    branch       VARCHAR(50),
+    year_of_study INT
+);
+
+CREATE TABLE courses (
+    course_id    INT PRIMARY KEY,
+    course_name  VARCHAR(100) NOT NULL,
+    category     VARCHAR(50),
+    fees         DECIMAL(10,2)
+);
+
+CREATE TABLE enrollments (
+    enrollment_id   INT PRIMARY KEY,
+    student_id      INT,
+    course_id       INT,
+    enrollment_date DATE,
+    status          VARCHAR(20),
+    FOREIGN KEY (student_id) REFERENCES students(student_id),
+    FOREIGN KEY (course_id)  REFERENCES courses(course_id)
+);
+
+-- 3. Insert sample data into students
+INSERT INTO students (student_id, full_name, branch, year_of_study) VALUES
+(1, 'Kriti Upadhyay',       'CSE', 3),
+(2, 'Anshika Sharma',       'CSE', 3),
+(3, 'Rohan Verma',          'ECE', 2),
+(4, 'Priya Singh',          'CSE', 4),
+(5, 'Aditya Mehta',         'ME',  1);
+
+-- 4. Insert sample data into courses
+INSERT INTO courses (course_id, course_name, category, fees) VALUES
+(101, 'SQL Fundamentals',      'Database',   1500.00),
+(102, 'Advanced SQL',          'Database',   2500.00),
+(103, 'Web Development Basics','Web',        2000.00),
+(104, 'Data Structures in C++','Programming',2200.00),
+(105, 'Machine Learning Intro','AI/ML',      3000.00);
+
+-- 5. Insert sample data into enrollments
+INSERT INTO enrollments (enrollment_id, student_id, course_id, enrollment_date, status) VALUES
+(1001, 1, 101, '2024-01-10', 'Completed'),
+(1002, 1, 103, '2024-02-05', 'Ongoing'),
+(1003, 2, 101, '2024-01-12', 'Completed'),
+(1004, 2, 105, '2024-03-01', 'Ongoing'),
+(1005, 3, 101, '2024-01-15', 'Dropped'),
+(1006, 4, 102, '2024-02-20', 'Ongoing'),
+(1007, 5, 103, '2024-03-05', 'Ongoing');
+
+--------------------------------------------------
+-- 6. Useful Queries (demonstrating your SQL skills)
+--------------------------------------------------
+
+-- Q1: List all students with the courses they are enrolled in
+SELECT s.full_name,
+       c.course_name,
+       e.status,
+       e.enrollment_date
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+JOIN courses  c ON e.course_id  = c.course_id
+ORDER BY s.full_name, e.enrollment_date;
+
+-- Q2: Find total number of students enrolled in each course
+SELECT c.course_name,
+       COUNT(e.student_id) AS total_students
+FROM courses c
+LEFT JOIN enrollments e ON c.course_id = e.course_id
+GROUP BY c.course_name
+ORDER BY total_students DESC;
+
+-- Q3: Show students who have not enrolled in any course
+SELECT s.full_name
+FROM students s
+LEFT JOIN enrollments e ON s.student_id = e.student_id
+WHERE e.student_id IS NULL;
+
+-- Q4: Find average course fee for each category
+SELECT category,
+       AVG(fees) AS avg_fee
+FROM courses
+GROUP BY category;
+
+-- Q5: List all ongoing enrollments with student name and course
+SELECT s.full_name,
+       c.course_name,
+       e.enrollment_date
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+JOIN courses  c ON e.course_id  = c.course_id
+WHERE e.status = 'Ongoing'
+ORDER BY e.enrollment_date;
